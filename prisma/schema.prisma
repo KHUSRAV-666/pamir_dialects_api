@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Base (headword) language — Pamir only.
+enum PamirLanguage {
+  SHUGNAN
+  RUSHANI
+  BARTANGI
+  YAZGULYAMI
+  ISHKASHIMI
+}
+
+/// Any language allowed on a translation row.
+enum LanguageCode {
+  SHUGNAN
+  RUSHANI
+  BARTANGI
+  YAZGULYAMI
+  ISHKASHIMI
+  RUSSIAN
+  TAJIK
+  ENGLISH
+}
+
+model Word {
+  id            Int            @id @default(autoincrement())
+  text          String
+  language      PamirLanguage
+  transcription String         @default("")
+  description   String         @default("")
+  audioUrl      String?        @map("audio_url")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  translations Translation[]
+  examples     WordExample[]
+
+  @@map("words")
+}
+
+model Translation {
+  id            Int          @id @default(autoincrement())
+  wordId        Int          @map("word_id")
+  word          Word         @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  language      LanguageCode
+  text          String       @default("")
+  transcription String       @default("")
+  description   String       @default("")
+  audioUrl      String?      @map("audio_url")
+
+  @@unique([wordId, language])
+  @@map("translations")
+}
+
+model WordExample {
+  id     Int    @id @default(autoincrement())
+  wordId Int    @map("word_id")
+  word   Word   @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  text   String
+
+  @@map("examples")
+}
